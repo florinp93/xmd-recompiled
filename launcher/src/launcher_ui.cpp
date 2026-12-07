@@ -143,61 +143,41 @@ void RenderLauncherUI(LaunchConfig& config, bool& shouldLaunch, bool& shouldExit
     {
         if (ImGui::BeginTabBar("##settings_tabs", ImGuiTabBarFlags_None)) {
 
-            // === Graphics tab ===
             if (ImGui::BeginTabItem("Graphics")) {
                 ImGui::Spacing();
 
                 ImGui::Text("Render Resolution Scale");
-                const char* scale_labels[] = { "1x (Native)", "2x", "3x", "4x" };
-                int scale_values[] = { 1, 2, 3, 4 };
-                int cur_idx = 0;
-                for (int i = 0; i < 4; i++) if (config.resolution_scale == scale_values[i]) cur_idx = i;
+                const char* scale_labels[] = { "1x (native)", "2x", "3x", "4x" };
+                int cur_idx = std::clamp(config.resolution_scale, 1, 4) - 1;
                 for (int i = 0; i < 4; i++) {
                     if (i > 0) ImGui::SameLine();
-                    std::string label = std::string(scale_labels[i]) + " (" + ScaleResolution(scale_values[i]) + ")";
-                    if (ImGui::RadioButton(label.c_str(), &cur_idx, i)) {
-                        config.resolution_scale = scale_values[cur_idx];
+                    if (ImGui::RadioButton(scale_labels[i], &cur_idx, i)) {
+                        config.resolution_scale = cur_idx + 1;
                     }
                 }
+                ImGui::TextDisabled("Renders the game at a multiple of its native resolution.");
                 ImGui::Spacing();
 
-                ImGui::Text("Anti-Aliasing");
-                ImGui::Checkbox("2x MSAA", &config.native_2x_msaa);
-                ImGui::SameLine(220);
-                ImGui::Checkbox("Present Dither", &config.present_dither);
-                ImGui::Spacing();
-
-                ImGui::Text("Post-Processing");
-                const char* effects[] = { "bilinear", "fxaa" };
-                int effect_idx = (config.present_effect == "fxaa") ? 1 : 0;
-                ImGui::Combo("Present Effect", &effect_idx, effects, 2);
-                config.present_effect = effects[effect_idx];
+                ImGui::Text("Frame Rate");
+                const char* fps_labels[] = { "30 FPS", "60 FPS", "120 FPS" };
+                int fps_values[] = { 30, 60, 120 };
+                int fps_idx = 2;
+                for (int i = 0; i < 3; i++) if (config.frame_rate == fps_values[i]) fps_idx = i;
+                ImGui::Combo("Frame Rate Cap", &fps_idx, fps_labels, 3);
+                config.frame_rate = fps_values[fps_idx];
                 ImGui::Spacing();
 
                 ImGui::Text("Anisotropic Filtering");
-                const char* aniso_labels[] = { "Off", "2x", "4x", "8x", "16x" };
-                int aniso_values[] = { 0, 2, 4, 8, 16 };
-                int aniso_idx = 0;
-                for (int i = 0; i < 5; i++) if (config.anisotropic_override == aniso_values[i]) aniso_idx = i;
-                ImGui::Combo("Anisotropic", &aniso_idx, aniso_labels, 5);
-                config.anisotropic_override = aniso_values[aniso_idx];
+                const char* aniso_labels[] = { "Off", "1x", "2x", "4x", "8x", "16x" };
+                int aniso_idx = std::clamp(config.anisotropic_level, 0, 5);
+                ImGui::Combo("Anisotropic", &aniso_idx, aniso_labels, 6);
+                config.anisotropic_level = aniso_idx;
                 ImGui::Spacing();
 
                 ImGui::Text("Display");
                 ImGui::Checkbox("Fullscreen", &config.fullscreen);
                 ImGui::SameLine(220);
-                ImGui::Checkbox("VSync", &config.vsync);
-                ImGui::Spacing();
-
-                ImGui::Text("Frame Rate");
-                const char* fps_labels[] = { "30", "60", "120" };
-                int fps_values[] = { 30, 60, 120 };
-                int fps_idx = 1;
-                for (int i = 0; i < 3; i++) if (config.frame_rate == fps_values[i]) fps_idx = i;
-                ImGui::BeginDisabled(!config.vsync);
-                ImGui::Combo("Frame Rate Cap", &fps_idx, fps_labels, 3);
-                ImGui::EndDisabled();
-                config.frame_rate = fps_values[fps_idx];
+                ImGui::Checkbox("Output Dithering", &config.present_dither);
                 ImGui::Spacing();
 
                 ImGui::Text("Monitor: %s", GetMonitorResolution().c_str());
@@ -205,33 +185,40 @@ void RenderLauncherUI(LaunchConfig& config, bool& shouldLaunch, bool& shouldExit
                 ImGui::EndTabItem();
             }
 
-            // === Input tab ===
             if (ImGui::BeginTabItem("Input")) {
                 ImGui::Spacing();
                 ImGui::TextWrapped("Controllers are auto-detected via SDL3. DualSense, DualShock, Xbox, and generic gamepads are all supported.");
                 ImGui::Spacing();
-                ImGui::Text("Keyboard & Mouse is always enabled as a virtual controller.");
+
+                ImGui::Checkbox("Keyboard & Mouse", &config.mnk_mode);
+                ImGui::BeginDisabled(!config.mnk_mode);
+                ImGui::Checkbox("Mouse controls the camera (captures the cursor)", &config.mnk_mouse);
+                ImGui::BeginDisabled(!config.mnk_mouse);
+                float sensitivity = static_cast<float>(config.mnk_sensitivity);
+                if (ImGui::SliderFloat("Mouse Sensitivity", &sensitivity, 0.1f, 5.0f, "%.1f")) {
+                    config.mnk_sensitivity = sensitivity;
+                }
+                ImGui::EndDisabled();
                 ImGui::Spacing();
-                ImGui::TextWrapped("Controls:\n"
-                    "  WASD       - Movement\n"
-                    "  Mouse      - Camera / Right stick\n"
-                    "  Space      - Jump / Confirm\n"
-                    "  F          - Heavy attack / Cancel\n"
-                    "  Mouse Left - Light attack\n"
-                    "  E          - Grab / Context\n"
-                    "  Q          - Block / Parry\n"
-                    "  Shift      - Modifier / D-Pad\n"
-                    "  Escape     - Pause\n"
-                    "  Tab        - Menu");
+                ImGui::TextWrapped("Keyboard controls:\n"
+                    "  W A S D            - Left stick (move)\n"
+                    "  F                  - Left stick click\n"
+                    "  Arrow keys         - Right stick (camera)\n"
+                    "  K                  - Right stick click\n"
+                    "  Shift + Arrows     - D-pad\n"
+                    "  Space / ;          - A\n"
+                    "  Backspace / '      - B\n"
+                    "  L                  - X\n"
+                    "  P                  - Y\n"
+                    "  1 / 3              - LB / RB\n"
+                    "  Q or I / E or O    - LT / RT\n"
+                    "  Enter / X          - Start\n"
+                    "  Tab / Z            - Back");
+                ImGui::EndDisabled();
                 ImGui::EndTabItem();
             }
 
-            // === Advanced tab ===
             if (ImGui::BeginTabItem("Advanced")) {
-                ImGui::Spacing();
-
-                ImGui::Text("Clock Scaling");
-                ImGui::Checkbox("No Clock Scaling (real-time)", &config.clock_no_scaling);
                 ImGui::Spacing();
 
                 ImGui::Text("Logging");
@@ -240,12 +227,11 @@ void RenderLauncherUI(LaunchConfig& config, bool& shouldLaunch, bool& shouldExit
                 for (int i = 0; i < 5; i++) if (config.log_level == log_levels[i]) log_idx = i;
                 ImGui::Combo("Log Level", &log_idx, log_levels, 5);
                 config.log_level = log_levels[log_idx];
-                ImGui::Spacing();
-
-                ImGui::Checkbox("Debug Overlay (F3)", &config.debug_overlay);
-                ImGui::Spacing();
-
                 ImGui::TextWrapped("Log file: %s", config.log_file.c_str());
+                ImGui::Spacing();
+
+                ImGui::Text("FPS Counter");
+                ImGui::TextWrapped("Press F3 in game to show or hide the FPS counter.");
 
                 ImGui::EndTabItem();
             }

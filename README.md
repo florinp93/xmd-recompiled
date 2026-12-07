@@ -33,7 +33,7 @@ into a native program. There is no emulator and no JIT at runtime.
 
 - Playable through the story, including the Ferry Building fight with Quicksilver
 - 30, 60 or 120 FPS with the game running at its normal speed
-- Render resolution scale up to 4x, 2x MSAA, anisotropic filtering, FXAA
+- Render resolution scale up to 4x and anisotropic filtering up to 16x
 - Mouse & keyboard, plus SDL controllers (Xbox, DualSense, DualShock, generic)
 - FPS counter on F3
 
@@ -51,11 +51,15 @@ The launcher writes `xmd.toml` next to `xmd.exe`; the game reads it on start.
 
 | Setting | Launcher | `xmd.toml` |
 |---|---|---|
-| Resolution scale | Graphics | `resolution_scale` |
-| 2x MSAA | Graphics | `native_2x_msaa` |
+| Resolution scale (1x to 4x) | Graphics | `resolution_scale` |
 | Frame rate cap (30 / 60 / 120) | Graphics | `video_mode_refresh_rate` (twice the frame rate) |
-| VSync off (uncapped) | Graphics | `vsync = false` |
-| FPS counter | Advanced | `debug_overlay`, F3 in game |
+| Anisotropic filtering (off to 16x) | Graphics | `anisotropic_override` (0 = off, 1 to 5 = 1x to 16x) |
+| Fullscreen | Graphics | `fullscreen` |
+| Output dithering | Graphics | `present_dither` |
+| Keyboard & mouse | Input | `mnk_mode` |
+| Mouse camera and sensitivity | Input | `mnk_mouse`, `mnk_sensitivity` |
+| Log level | Advanced | `log_level` |
+| FPS counter | F3 in game | |
 | FPS log once per second | | `xmd_log_fps = true` |
 
 The game presents a frame every second vblank, so `video_mode_refresh_rate = 240`

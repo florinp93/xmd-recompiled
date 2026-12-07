@@ -11,8 +11,8 @@
 ; Requires: Inno Setup 6+ (https://jrsoftware.org/isdl.php)
 
 #define XmdAppName "X-Men Destiny"
-#define XmdAppVersion "0.1.0-alpha.3"
-#define XmdAppVersionNumeric "0.1.0.3"
+#define XmdAppVersion "0.1.0-alpha.4"
+#define XmdAppVersionNumeric "0.1.0.4"
 #define XmdAppPublisher "xmd-recompiled"
 #define XmdAppExeName "xmd_launcher.exe"
 #define XmdGameExeName "xmd.exe"

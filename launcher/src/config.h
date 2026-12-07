@@ -5,16 +5,14 @@
 
 struct LaunchConfig {
     int resolution_scale = 1;
-    bool native_2x_msaa = false;
-    bool vsync = true;
     int frame_rate = 120;
     bool fullscreen = true;
-    bool clock_no_scaling = true;
-    int anisotropic_override = 0;
+    int anisotropic_level = 5;
     bool present_dither = true;
-    std::string present_effect = "bilinear";
+    bool mnk_mode = true;
+    bool mnk_mouse = false;
+    double mnk_sensitivity = 1.0;
     std::string log_level = "warn";
-    bool debug_overlay = false;
     std::string game_data_root;
     std::string user_data_root;
     std::string log_file = "xmd_runtime.log";
@@ -25,7 +23,3 @@ struct LaunchConfig {
 };
 
 std::string GetMonitorResolution();
-std::string ScaleResolution(int scale);
-
-constexpr int XMD_NATIVE_WIDTH = 1280;
-constexpr int XMD_NATIVE_HEIGHT = 720;

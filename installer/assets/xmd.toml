@@ -1,11 +1,13 @@
 resolution_scale = 1
-native_2x_msaa = false
+native_2x_msaa = true
 vsync = true
 video_mode_refresh_rate = 240
 fullscreen = true
 clock_no_scaling = true
-anisotropic_override = 0
+anisotropic_override = 5
 present_dither = true
-present_effect = "bilinear"
+mnk_mode = true
+mnk_mouse = false
+mnk_sensitivity = 1
 log_level = "warn"
 log_file = "xmd_runtime.log"
