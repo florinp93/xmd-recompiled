@@ -42,6 +42,7 @@ void LaunchConfig::Load(const std::filesystem::path& path) {
         if (key == "resolution_scale") resolution_scale = ParseInt(val);
         else if (key == "native_2x_msaa") native_2x_msaa = ParseBool(val);
         else if (key == "vsync") vsync = ParseBool(val);
+        else if (key == "video_mode_refresh_rate") frame_rate = ParseInt(val) / 2;
         else if (key == "fullscreen") fullscreen = ParseBool(val);
         else if (key == "clock_no_scaling") clock_no_scaling = ParseBool(val);
         else if (key == "anisotropic_override") anisotropic_override = ParseInt(val);
@@ -59,6 +60,7 @@ void LaunchConfig::Save(const std::filesystem::path& path) const {
     f << "resolution_scale = " << resolution_scale << "\n";
     f << "native_2x_msaa = " << (native_2x_msaa ? "true" : "false") << "\n";
     f << "vsync = " << (vsync ? "true" : "false") << "\n";
+    f << "video_mode_refresh_rate = " << frame_rate * 2 << "\n";
     f << "fullscreen = " << (fullscreen ? "true" : "false") << "\n";
     f << "clock_no_scaling = " << (clock_no_scaling ? "true" : "false") << "\n";
     f << "anisotropic_override = " << anisotropic_override << "\n";

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "X-Men: Destiny",
+  "system": "Xbox 360",
+  "type": "recomp",
+  "toolchain": "ReXGlue",
+  "status": "playable"
+}

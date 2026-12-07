@@ -189,6 +189,17 @@ void RenderLauncherUI(LaunchConfig& config, bool& shouldLaunch, bool& shouldExit
                 ImGui::Checkbox("VSync", &config.vsync);
                 ImGui::Spacing();
 
+                ImGui::Text("Frame Rate");
+                const char* fps_labels[] = { "30", "60", "120" };
+                int fps_values[] = { 30, 60, 120 };
+                int fps_idx = 1;
+                for (int i = 0; i < 3; i++) if (config.frame_rate == fps_values[i]) fps_idx = i;
+                ImGui::BeginDisabled(!config.vsync);
+                ImGui::Combo("Frame Rate Cap", &fps_idx, fps_labels, 3);
+                ImGui::EndDisabled();
+                config.frame_rate = fps_values[fps_idx];
+                ImGui::Spacing();
+
                 ImGui::Text("Monitor: %s", GetMonitorResolution().c_str());
 
                 ImGui::EndTabItem();
@@ -225,7 +236,7 @@ void RenderLauncherUI(LaunchConfig& config, bool& shouldLaunch, bool& shouldExit
 
                 ImGui::Text("Logging");
                 const char* log_levels[] = { "error", "warn", "info", "debug", "trace" };
-                int log_idx = 2;
+                int log_idx = 1;
                 for (int i = 0; i < 5; i++) if (config.log_level == log_levels[i]) log_idx = i;
                 ImGui::Combo("Log Level", &log_idx, log_levels, 5);
                 config.log_level = log_levels[log_idx];

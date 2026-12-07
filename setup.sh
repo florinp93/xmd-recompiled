@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# setup.sh - Bootstrap the X-Men Destiny ReXGlue port project (Linux/macOS).
 
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 sdk_dir="$root/thirdparty/rexglue-sdk"
 tag="v0.10.0"
+patch="$root/patches/sdk/rexglue-sdk-v0.10.0.patch"
 
 echo "== X-Men Destiny - ReXGlue project setup =="
 
@@ -28,10 +28,15 @@ fi
 echo "Initializing SDK submodules (this can take a while) ..."
 git -C "$sdk_dir" submodule update --init --recursive --depth 1
 
+if git -C "$sdk_dir" apply --reverse --check "$patch" 2>/dev/null; then
+    echo "SDK patches already applied."
+else
+    echo "Applying local SDK patches ..."
+    git -C "$sdk_dir" apply "$patch"
+fi
+
 echo ""
 echo "Setup complete."
 echo "Next steps:"
 echo "  1. Extract your Xbox 360 ISO into ./game/ (entrypoint at game/default.xex)"
-echo "  2. Build the SDK CLI:  cmake --preset linux-amd64-release -DREXSDK_DIR=thirdparty/rexglue-sdk && cmake --build out/build/linux-amd64-release --target rexglue"
-echo "  3. Regenerate SDK-managed files:  rexglue init --force --project_name xmd --project_root . --xex_path game/default.xex --game_root game"
-echo "  4. Configure & build the port:    cmake --preset linux-amd64-relwithdebinfo -DREXSDK_DIR=thirdparty/rexglue-sdk && cmake --build out/build/linux-amd64-relwithdebinfo"
+echo "  2. Build the port:  cmake --preset linux-amd64-release -DREXSDK_DIR=thirdparty/rexglue-sdk && cmake --build out/build/linux-amd64-release"

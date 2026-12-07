@@ -7,12 +7,13 @@ struct LaunchConfig {
     int resolution_scale = 1;
     bool native_2x_msaa = false;
     bool vsync = true;
+    int frame_rate = 120;
     bool fullscreen = true;
     bool clock_no_scaling = true;
     int anisotropic_override = 0;
     bool present_dither = true;
     std::string present_effect = "bilinear";
-    std::string log_level = "info";
+    std::string log_level = "warn";
     bool debug_overlay = false;
     std::string game_data_root;
     std::string user_data_root;

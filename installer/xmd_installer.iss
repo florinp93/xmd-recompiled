@@ -52,7 +52,8 @@ Source: "build\launcher\Release\xmd_launcher.exe"; DestDir: "{app}"; Flags: igno
 
 ; Game executable + runtime DLLs (built from the port project)
 Source: "build\xmd\Release\xmd.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "build\xmd\Release\*.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "build\xmd\Release\rexruntime.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "build\xmd\Release\rexgpu-xenos.dll"; DestDir: "{app}"; Flags: ignoreversion
 
 ; Icon
 Source: "assets\xmd_icon.ico"; DestDir: "{app}"; Flags: ignoreversion
